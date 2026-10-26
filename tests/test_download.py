@@ -22,5 +22,25 @@ def test_mp3_url(lecture):
     )
 
 
+def test_transcript_starts_with_first_paragraph(lecture):
+    assert lecture["transcript"].startswith(
+        "Professor Ben Polak: So this is Game Theory Economics 159."
+    )
+
+
+def test_transcript_ends_with_last_paragraph(lecture):
+    assert lecture["transcript"].endswith("I'll see you on Monday.")
+
+
+def test_transcript_excludes_end_marker_and_chapters(lecture):
+    assert "[end of transcript]" not in lecture["transcript"]
+    assert "Chapter 1. What Is Strategy?" not in lecture["transcript"]
+
+
+def test_transcript_has_no_empty_paragraphs(lecture):
+    paragraphs = lecture["transcript"].split("\n\n")
+    assert all(paragraph.strip() for paragraph in paragraphs)
+
+
 def test_youtube_id(lecture):
     assert lecture["youtube_id"] == "nM3rTU927io"

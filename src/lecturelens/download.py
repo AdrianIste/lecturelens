@@ -19,8 +19,8 @@ def fetch_page(url: str) -> str:
 
 
 def parse_lecture_page(html: str) -> dict:
-    """Extract the title, MP3 URL and YouTube ID from a lecture page."""
-    soup = BeautifulSoup(html, "html.parser")
+    """Extract the title, MP3 URL, YouTube ID and transcript from a lecture page."""
+    soup = BeautifulSoup(html, "html5lib")
 
     title_tag = soup.find("h2", class_="session-full__title")
     if title_tag is None:
@@ -38,7 +38,19 @@ def parse_lecture_page(html: str) -> dict:
     youtube_id = youtube_id_tag["src"].split("/embed/")[1]
     youtube_id = youtube_id.split("?")[0]
 
-    return {"title": title, "mp3_url": mp3_url, "youtube_id": youtube_id}
+    paragraphs = []
+    transcript_tag = soup.find("div", id="inline_content")
+    if transcript_tag is None:
+        raise ValueError("transcript not found")
+    paragraph_tags = transcript_tag.find_all("p")  # lists all the tags p in transcript_tag
+    for part in paragraph_tags:
+        text = normalize_whitespace(part.get_text())
+        if text == "[end of transcript]" or text == "":
+            continue
+        paragraphs.append(text)
+    transcript = "\n\n".join(paragraphs)
+
+    return {"title": title, "mp3_url": mp3_url, "youtube_id": youtube_id, "transcript": transcript}
 
 
 def main() -> None:
