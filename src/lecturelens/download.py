@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-from lecturelens.text_utils import normalize_whitespace
+from lecturelens.text_utils import normalize_whitespace, timestamp_to_seconds
 
 LECTURE_URL = "https://oyc.yale.edu/economics/econ-159/lecture-{n}"
 BASE_URL = "https://oyc.yale.edu"
@@ -50,7 +50,23 @@ def parse_lecture_page(html: str) -> dict:
         paragraphs.append(text)
     transcript = "\n\n".join(paragraphs)
 
-    return {"title": title, "mp3_url": mp3_url, "youtube_id": youtube_id, "transcript": transcript}
+    chapters = []
+    chapter_tags = transcript_tag.find_all("h3")
+    for chapter_tag in chapter_tags:
+        text = normalize_whitespace(chapter_tag.get_text())
+        heading, timestamp = text.rsplit(" [", 1)
+        timestamp = timestamp.rstrip("]")
+        start_seconds = timestamp_to_seconds(timestamp)
+        chapter_title = heading.split(". ", 1)[1]
+        chapters.append({"title": chapter_title, "start_seconds": start_seconds})
+
+    return {
+        "title": title,
+        "mp3_url": mp3_url,
+        "youtube_id": youtube_id,
+        "transcript": transcript,
+        "chapters": chapters,
+    }
 
 
 def main() -> None:

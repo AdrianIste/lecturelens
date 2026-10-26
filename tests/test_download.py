@@ -44,3 +44,22 @@ def test_transcript_has_no_empty_paragraphs(lecture):
 
 def test_youtube_id(lecture):
     assert lecture["youtube_id"] == "nM3rTU927io"
+
+
+def test_chapters_count(lecture):
+    assert len(lecture["chapters"]) == 9
+
+
+def test_first_chapter(lecture):
+    assert lecture["chapters"][0] == {"title": "What Is Strategy?", "start_seconds": 0}
+
+
+def test_chapter_title_containing_a_colon(lecture):
+    assert lecture["chapters"][1] == {
+        "title": "Strategy: Where Does It Apply?",
+        "start_seconds": 136,
+    }
+
+
+def test_last_chapter(lecture):
+    assert lecture["chapters"][-1] == {"title": "Lesson Recap", "start_seconds": 4073}
