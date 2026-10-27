@@ -1,5 +1,7 @@
 """Download the Yale ECON 159 corpus: audio, YouTube IDs, titles and official transcripts."""
 
+import json
+import time
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -10,6 +12,9 @@ from lecturelens.text_utils import normalize_whitespace, timestamp_to_seconds
 
 LECTURE_URL = "https://oyc.yale.edu/economics/econ-159/lecture-{n}"
 AUDIO_DIR = Path("data/audio")
+N_LECTURES = 24
+OFFICIAL_DIR = Path("data/official_transcripts")
+METADATA_PATH = Path("data/lectures.json")
 BASE_URL = "https://oyc.yale.edu"
 
 
@@ -89,9 +94,28 @@ def download_file(url: str, dest: Path) -> None:
 
 
 def main() -> None:
-    html = fetch_page(LECTURE_URL.format(n=1))
-    lecture = parse_lecture_page(html)
-    download_file(lecture["mp3_url"], AUDIO_DIR / "lecture_01.mp3")
+    OFFICIAL_DIR.mkdir(parents=True, exist_ok=True)
+    lectures = []
+
+    for n in range(1, N_LECTURES + 1):
+        stem = f"lecture_{n:02d}"
+        html = fetch_page(LECTURE_URL.format(n=n))
+        lecture = parse_lecture_page(html)
+        download_file(lecture["mp3_url"], AUDIO_DIR / f"{stem}.mp3")
+        (OFFICIAL_DIR / f"{stem}.txt").write_text(lecture["transcript"], encoding="utf-8")
+        lectures.append(
+            {
+                "lecture": n,
+                "title": lecture["title"],
+                "youtube_id": lecture["youtube_id"],
+                "mp3_url": lecture["mp3_url"],
+                "chapters": lecture["chapters"],
+            }
+        )
+        print(f"[{n}/{N_LECTURES}] {lecture['title']}")
+        time.sleep(1)
+    METADATA_PATH.write_text(json.dumps(lectures, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved metadata for {len(lectures)} lectures to data/lectures.json")
 
 
 if __name__ == "__main__":
