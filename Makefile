@@ -1,4 +1,4 @@
-.PHONY: install lint format test check
+.PHONY: install lint format test check download
 
 install:
 	uv sync
@@ -15,3 +15,6 @@ test:
 	uv run pytest
 
 check: lint test
+
+download:
+	uv run python -m lecturelens.download
