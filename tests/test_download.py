@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from lecturelens.download import parse_lecture_page
+from lecturelens.download import download_file, parse_lecture_page
 
 FIXTURE = Path(__file__).parent / "fixtures" / "lecture_01.html"
 
@@ -63,3 +63,12 @@ def test_chapter_title_containing_a_colon(lecture):
 
 def test_last_chapter(lecture):
     assert lecture["chapters"][-1] == {"title": "Lesson Recap", "start_seconds": 4073}
+
+
+def test_download_file_skips_existing_file(tmp_path):
+    dest = tmp_path / "lecture_01.mp3"
+    dest.write_bytes(b"already downloaded")
+
+    download_file("https://example.invalid/lecture_01.mp3", dest)
+
+    assert dest.read_bytes() == b"already downloaded"
