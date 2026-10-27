@@ -1,5 +1,6 @@
 """Download the Yale ECON 159 corpus: audio, YouTube IDs, titles and official transcripts."""
 
+from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
@@ -8,6 +9,7 @@ from bs4 import BeautifulSoup
 from lecturelens.text_utils import normalize_whitespace, timestamp_to_seconds
 
 LECTURE_URL = "https://oyc.yale.edu/economics/econ-159/lecture-{n}"
+AUDIO_DIR = Path("data/audio")
 BASE_URL = "https://oyc.yale.edu"
 
 
@@ -69,9 +71,27 @@ def parse_lecture_page(html: str) -> dict:
     }
 
 
+def download_file(url: str, dest: Path) -> None:
+    """Download a file to dest, unless it already exists."""
+    if dest.exists():
+        print(f"Skipping {dest}: already downloaded")
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".part")
+    with requests.get(url, stream=True, timeout=60) as response:
+        response.raise_for_status()
+        with open(tmp, "wb") as f:
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                f.write(chunk)
+    tmp.rename(dest)
+    print(f"Downloaded {dest.name}")
+    return
+
+
 def main() -> None:
     html = fetch_page(LECTURE_URL.format(n=1))
-    print(f"Downloaded {len(html)} characters")
+    lecture = parse_lecture_page(html)
+    download_file(lecture["mp3_url"], AUDIO_DIR / "lecture_01.mp3")
 
 
 if __name__ == "__main__":
