@@ -8,7 +8,9 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "av<19",
     "beautifulsoup4>=4.15.0",
+    "faster-whisper>=1.2.1",
     "html5lib>=1.1",
     "requests>=2.34.2",
 ]
@@ -25,6 +27,10 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.17.2",
 ]
+gpu = [
+    "nvidia-cublas-cu12>=12.9.3.13",
+    "nvidia-cudnn-cu12==9.*",
+]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -33,3 +39,6 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv]
+default-groups = ["dev", "gpu"]

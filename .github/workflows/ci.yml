@@ -16,7 +16,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: Install dependencies
-        run: make install
+        run: make install-ci
 
       - name: Lint and test
         run: make check
