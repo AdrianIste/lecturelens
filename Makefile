@@ -1,4 +1,4 @@
-.PHONY: install lint format test check download install-ci transcribe
+.PHONY: install lint format test check download install-ci transcribe eval-asr
 
 install:
 	uv sync
@@ -22,5 +22,8 @@ download:
 
 transcribe:
 	LD_LIBRARY_PATH=$(CUDA_LIBS) uv run python -m lecturelens.transcribe
+
+eval-asr:
+	uv run python -m lecturelens.evaluate_asr
 	
 CUDA_LIBS = $(shell uv run python -c 'import nvidia.cublas.lib, nvidia.cudnn.lib; print(list(nvidia.cublas.lib.__path__)[0] + ":" + list(nvidia.cudnn.lib.__path__)[0])')

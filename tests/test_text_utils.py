@@ -1,4 +1,4 @@
-from lecturelens.text_utils import normalize_whitespace, timestamp_to_seconds
+from lecturelens.text_utils import normalize_for_wer, normalize_whitespace, timestamp_to_seconds
 
 
 def test_collapses_newlines_and_tabs():
@@ -27,3 +27,30 @@ def test_timestamp_to_seconds_minutes_and_seconds():
 
 def test_timestamp_to_seconds_with_hours():
     assert timestamp_to_seconds("01:07:53") == 4073
+
+
+def test_normalize_for_wer_removes_speaker_labels():
+    assert normalize_for_wer("Professor Ben Polak: So. Student: Okay.") == "so okay"
+
+
+def test_normalize_for_wer_removes_bracketed_annotations():
+    assert normalize_for_wer("I chose [inaudible] Alpha") == "i chose alpha"
+
+
+def test_normalize_for_wer_removes_punctuation_but_keeps_apostrophes():
+    text = "There is a form--we'll talk about it--about the videoing."
+    assert normalize_for_wer(text) == "there is a form we'll talk about it about the videoing"
+
+
+def test_normalize_for_wer_unifies_curly_apostrophes():
+    assert normalize_for_wer("you\u2019re here") == "you're here"
+
+
+def test_normalize_for_wer_removes_filler_words():
+    assert normalize_for_wer("Um, so, uh, what is a game?") == "so what is a game"
+
+
+def test_whisper_and_official_versions_match_after_normalization():
+    official = "Professor Ben Polak: So this is Game Theory Economics 159."
+    whisper = "So this is Game Theory, Economics 159."
+    assert normalize_for_wer(official) == normalize_for_wer(whisper)
