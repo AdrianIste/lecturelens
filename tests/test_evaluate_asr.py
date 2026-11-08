@@ -1,6 +1,6 @@
 import json
 
-from lecturelens.evaluate_asr import load_whisper_text, wer_counts
+from lecturelens.evaluate_asr import collect_errors, load_whisper_text, wer_counts
 
 
 def test_wer_counts_example_from_theory():
@@ -14,3 +14,10 @@ def test_load_whisper_text_joins_segments(tmp_path):
     path.write_text(json.dumps(data), encoding="utf-8")
 
     assert load_whisper_text(path) == "So this is Game Theory. Okay?"
+
+
+def test_collect_errors_example_from_theory():
+    errors = collect_errors("so this is game theory", "so this is a game fury")
+    assert errors["substitutions"] == {"theory -> fury": 1}
+    assert errors["deletions"] == {}
+    assert errors["insertions"] == {"a": 1}
