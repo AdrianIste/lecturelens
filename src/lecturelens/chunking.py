@@ -18,7 +18,7 @@ def _make_chunk(segments: list[dict]) -> dict:
 
 
 def build_chunks(segments: list[dict], target_seconds: float = TARGET_SECONDS) -> list[dict]:
-    """Group consecutive segments into chunks of at least target_seconds (the last may be shorter)."""
+    """Group consecutive segments into chunks (the last may be shorter)."""
     chunks = []
     current = []
 
