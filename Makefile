@@ -1,4 +1,4 @@
-.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell
+.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index
 
 install:
 	uv sync
@@ -37,5 +37,8 @@ db-down:
 
 db-shell:
 	docker compose exec db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+index:
+	uv run python -m lecturelens.indexing	
 	
 CUDA_LIBS = $(shell uv run python -c 'import nvidia.cublas.lib, nvidia.cudnn.lib; print(list(nvidia.cublas.lib.__path__)[0] + ":" + list(nvidia.cudnn.lib.__path__)[0])')

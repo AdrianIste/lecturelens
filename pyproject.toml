@@ -13,6 +13,10 @@ dependencies = [
     "faster-whisper>=1.2.1",
     "html5lib>=1.1",
     "jiwer>=4.0.0",
+    "numpy>=2.5.4",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
+    "python-dotenv>=1.2.4",
     "requests>=2.34.2",
 ]
 
@@ -31,6 +35,7 @@ dev = [
 gpu = [
     "nvidia-cublas-cu12>=12.9.3.13",
     "nvidia-cudnn-cu12==9.*",
+    "sentence-transformers>=6.3.0",
 ]
 [tool.ruff]
 line-length = 100
