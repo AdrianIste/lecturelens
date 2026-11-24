@@ -1,0 +1,92 @@
+"""Answer a question about the lectures with Mistral, citing the retrieved passages."""
+
+import argparse
+import os
+
+from dotenv import load_dotenv
+from mistralai.client import Mistral
+
+from lecturelens.citations import format_timestamp, youtube_url
+from lecturelens.db import connect
+from lecturelens.embeddings import load_model
+from lecturelens.search import load_lectures, search
+
+MODEL = "mistral-small-2603"
+TEMPERATURE = 0.2
+MAX_TOKENS = 600
+
+SYSTEM_PROMPT = """\
+You are LectureLens, an assistant for the Yale course ECON 159 Game Theory, taught by \
+Ben Polak. Answer the user's question using only the lecture passages given in <passage> tags.
+
+Rules:
+- Base every statement on the passages. Do not add facts from your own knowledge.
+- After each statement, cite its source with the citation of its passage, exactly as written \
+in the passage tag, for example [Lecture 1, 36:20].
+- If the passages do not contain the answer, say that the lectures provided do not cover it. \
+Do not guess.
+- The passages are automatic transcripts of spoken lectures: ignore filler words and \
+small transcription errors.
+- Answer in the language of the question, clearly and concisely."""
+
+
+def citation(passage: dict) -> str:
+    """Citation of a passage, such as [Lecture 1, 36:20]."""
+    return f"[Lecture {passage['lecture']}, {format_timestamp(passage['start'])}]"
+
+
+def build_user_prompt(question: str, passages: list[dict]) -> str:
+    """Put the passages, each in a tagged block with its citation, before the question."""
+    blocks = [
+        f'<passage citation="{citation(passage)}">\n{passage["text"]}\n</passage>'
+        for passage in passages
+    ]
+    return "\n\n".join(blocks) + f"\n\nQuestion: {question}"
+
+
+def generate_answer(client: Mistral, question: str, passages: list[dict]) -> tuple[str, dict]:
+    """Ask the LLM to answer from the passages. Return the answer and the token usage."""
+
+    response = client.chat.complete(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": build_user_prompt(question, passages)},
+        ],
+        temperature=TEMPERATURE,
+        max_tokens=MAX_TOKENS,
+    )
+    usage = {
+        "input_tokens": response.usage.prompt_tokens,
+        "output_tokens": response.usage.completion_tokens,
+    }
+    return response.choices[0].message.content, usage
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Ask a question about the Game Theory lectures.")
+    parser.add_argument("question", help="the question to answer")
+    parser.add_argument("-k", type=int, default=5, help="number of passages given to the LLM")
+    args = parser.parse_args()
+
+    load_dotenv()
+    client = Mistral(api_key=os.environ["MISTRAL_API_KEY"])
+    lectures = load_lectures()
+    model = load_model()
+
+    with connect() as conn:
+        passages = search(conn, model, args.question, args.k)
+
+    answer, usage = generate_answer(client, args.question, passages)
+
+    print(answer)
+    print("\nSources:")
+    for passage in passages:
+        lecture = lectures[passage["lecture"]]
+        print(f"  {citation(passage)} {lecture['title']}")
+        print(f"    {youtube_url(lecture['youtube_id'], passage['start'])}")
+    print(f"\nTokens: {usage['input_tokens']} in, {usage['output_tokens']} out")
+
+
+if __name__ == "__main__":
+    main()
