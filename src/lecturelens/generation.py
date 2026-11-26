@@ -2,9 +2,10 @@
 
 import argparse
 import os
+import time
 
 from dotenv import load_dotenv
-from mistralai.client import Mistral
+from mistralai.client import Mistral, errors
 
 from lecturelens.citations import format_timestamp, youtube_url
 from lecturelens.db import connect
@@ -44,10 +45,23 @@ def build_user_prompt(question: str, passages: list[dict]) -> str:
     return "\n\n".join(blocks) + f"\n\nQuestion: {question}"
 
 
+def complete_with_retry(client: Mistral, max_retries: int = 6, **kwargs):
+    """Call the chat API, waiting longer and longer and retrying when rate limited (HTTP 429)."""
+    for attempt in range(max_retries):
+        try:
+            return client.chat.complete(**kwargs)
+        except errors.SDKError as err:
+            if getattr(err, "status_code", None) != 429 or attempt == max_retries - 1:
+                raise
+            wait = 5 * 2**attempt
+            print(f"Rate limited, retrying in {wait} s")
+            time.sleep(wait)
+
+
 def generate_answer(client: Mistral, question: str, passages: list[dict]) -> tuple[str, dict]:
     """Ask the LLM to answer from the passages. Return the answer and the token usage."""
-
-    response = client.chat.complete(
+    response = complete_with_retry(
+        client,
         model=MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
