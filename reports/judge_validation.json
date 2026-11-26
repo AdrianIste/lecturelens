@@ -1,0 +1,191 @@
+{
+  "results": [
+    {
+      "id": "q003",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "m001",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": false,
+        "faithful": false
+      }
+    },
+    {
+      "id": "q003",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q015",
+      "mine": {
+        "correct": true,
+        "faithful": false
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q017",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q018",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q033",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q035",
+      "mine": {
+        "correct": false,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q039",
+      "mine": {
+        "correct": false,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "m009",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q038",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q069",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q041",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q004",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    },
+    {
+      "id": "q026",
+      "mine": {
+        "correct": true,
+        "faithful": true
+      },
+      "judge": {
+        "correct": true,
+        "faithful": true
+      }
+    }
+  ],
+  "disagreements": [
+    [
+      "m001",
+      "correct"
+    ],
+    [
+      "m001",
+      "faithful"
+    ],
+    [
+      "q015",
+      "faithful"
+    ],
+    [
+      "q035",
+      "correct"
+    ],
+    [
+      "q039",
+      "correct"
+    ]
+  ]
+}
