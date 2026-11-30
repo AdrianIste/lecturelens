@@ -1,4 +1,4 @@
-.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge
+.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge eval-retrieval-rerank
 
 install:
 	uv sync
@@ -55,5 +55,8 @@ eval-generation:
 
 validate-judge:
 	uv run python -m lecturelens.validate_judge
+
+eval-retrieval-rerank:
+	uv run python -m lecturelens.evaluate_retrieval --rerank
 
 CUDA_LIBS = $(shell uv run python -c 'import nvidia.cublas.lib, nvidia.cudnn.lib; print(list(nvidia.cublas.lib.__path__)[0] + ":" + list(nvidia.cudnn.lib.__path__)[0])')
