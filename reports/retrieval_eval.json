@@ -1,11 +1,13 @@
 {
   "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranker": null,
   "metrics": {
     "hit@1": 0.36507936507936506,
     "hit@3": 0.6349206349206349,
     "hit@5": 0.7301587301587301,
     "hit@10": 0.8253968253968254,
-    "mrr": 0.5246409674981103
+    "hit@20": 0.8888888888888888,
+    "mrr": 0.5286484964356112
   },
   "questions": [
     {
@@ -167,7 +169,7 @@
     {
       "id": "q033",
       "type": "explanation",
-      "rank": null,
+      "rank": 17,
       "top_similarity": 0.784
     },
     {
@@ -227,7 +229,7 @@
     {
       "id": "q044",
       "type": "explanation",
-      "rank": null,
+      "rank": 14,
       "top_similarity": 0.719
     },
     {
@@ -257,7 +259,7 @@
     {
       "id": "q051",
       "type": "explanation",
-      "rank": null,
+      "rank": 18,
       "top_similarity": 0.802
     },
     {
@@ -329,7 +331,7 @@
     {
       "id": "q067",
       "type": "explanation",
-      "rank": null,
+      "rank": 15,
       "top_similarity": 0.727
     },
     {

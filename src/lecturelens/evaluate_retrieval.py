@@ -1,15 +1,18 @@
 """Measure retrieval quality on the evaluation questions: hit@k and MRR."""
 
+import argparse
 import json
 from pathlib import Path
 
 from lecturelens.db import connect
 from lecturelens.embeddings import MODEL_NAME, load_model
+from lecturelens.reranking import N_CANDIDATES, RERANKER_NAME, load_reranker, rerank
 from lecturelens.search import search
 
 QUESTIONS_PATH = Path("eval/questions.json")
 REPORT_PATH = Path("reports/retrieval_eval.json")
-KS = (1, 3, 5, 10)
+RERANK_REPORT_PATH = Path("reports/retrieval_eval_rerank.json")
+KS = (1, 3, 5, 10, 20)
 MAX_K = max(KS)
 
 
@@ -48,21 +51,39 @@ def retrieval_metrics(ranks: list[int | None], ks: tuple[int, ...] = KS) -> dict
     return metrics
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--rerank",
+        action="store_true",
+        help=f"rerank the top {N_CANDIDATES} chunks with {RERANKER_NAME}",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     model = load_model()
+    reranker = load_reranker() if args.rerank else None
+    reranker_name = RERANKER_NAME if args.rerank else None
+    report_path = RERANK_REPORT_PATH if args.rerank else REPORT_PATH
     rows = []
 
     with connect() as conn:
         for question in questions:
-            results = search(conn, model, question["question"], MAX_K)
+            candidates = search(conn, model, question["question"], MAX_K)
+            if reranker is None:
+                results = candidates
+            else:
+                results = rerank(reranker, question["question"], candidates, MAX_K)
             spans = gold_spans(question)
             rows.append(
                 {
                     "id": question["id"],
                     "type": question["type"],
                     "rank": first_relevant_rank(results, spans) if spans else None,
-                    "top_similarity": round(results[0]["similarity"], 3),
+                    "top_similarity": round(candidates[0]["similarity"], 3),
                 }
             )
 
@@ -71,6 +92,7 @@ def main() -> None:
     overall = retrieval_metrics([row["rank"] for row in in_scope])
 
     print(f"{len(in_scope)} in-scope questions, embedding model {MODEL_NAME}")
+    print(f"Reranker: {reranker_name or 'none'}")
     for name, value in overall.items():
         print(f"  {name}: {value:.2f}")
 
@@ -90,10 +112,15 @@ def main() -> None:
     missed = [row["id"] for row in in_scope if row["rank"] is None or row["rank"] > 5]
     print(f"\nNot found in the top 5 ({len(missed)}): {', '.join(missed)}")
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    report = {"embedding_model": MODEL_NAME, "metrics": overall, "questions": rows}
-    REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"\nReport written to {REPORT_PATH}")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report = {
+        "embedding_model": MODEL_NAME,
+        "reranker": reranker_name,
+        "metrics": overall,
+        "questions": rows,
+    }
+    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(f"\nReport written to {report_path}")
 
 
 if __name__ == "__main__":
