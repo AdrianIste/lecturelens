@@ -1,5 +1,8 @@
 .PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge eval-retrieval-rerank eval-retrieval-hybrid eval-retrieval-hybrid-rerank
 
+CHUNK_SECONDS ?= 60
+CHUNK_OVERLAP ?= 0
+
 install:
 	uv sync
 install-ci:
@@ -27,7 +30,7 @@ eval-asr:
 	uv run python -m lecturelens.evaluate_asr
 
 chunks:
-	uv run python -m lecturelens.chunking
+	uv run python -m lecturelens.chunking --seconds $(CHUNK_SECONDS) --overlap $(CHUNK_OVERLAP)
 
 db-up:
 	docker compose up -d
