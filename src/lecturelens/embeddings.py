@@ -1,5 +1,6 @@
 """Compute text embeddings with a sentence-transformers model."""
 
+import os
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -7,8 +8,18 @@ import numpy as np
 if TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
 
-MODEL_NAME = "BAAI/bge-small-en-v1.5"
-QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+DEFAULT_MODEL = "BAAI/bge-m3"
+MODEL_NAME = os.environ.get("EMBEDDING_MODEL", DEFAULT_MODEL)
+BGE_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+QUERY_INSTRUCTIONS = {
+    "BAAI/bge-small-en-v1.5": BGE_INSTRUCTION,
+    "BAAI/bge-base-en-v1.5": BGE_INSTRUCTION,
+}
+
+
+def query_instruction(model_name: str) -> str:
+    """Text the model expects before a search question (empty if it needs none)."""
+    return QUERY_INSTRUCTIONS.get(model_name, "")
 
 
 def load_model() -> "SentenceTransformer":
@@ -25,4 +36,4 @@ def embed_passages(model: "SentenceTransformer", texts: list[str]) -> np.ndarray
 
 def embed_query(model: "SentenceTransformer", question: str) -> np.ndarray:
     """Embed a search question, with the instruction the model expects for queries."""
-    return model.encode(QUERY_INSTRUCTION + question, normalize_embeddings=True)
+    return model.encode(query_instruction(MODEL_NAME) + question, normalize_embeddings=True)

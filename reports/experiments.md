@@ -16,3 +16,7 @@ smaller differences may be noise.
 | Chunks: 90 s, no overlap + reranker | 0.44 | 0.78 | 0.89 | 0.94 | 0.59 | | | | Retrieval only. hit@3 0.68 at equal context (vs 0.81 at 60 s) |
 | Chunks: 60 s, 15 s overlap | 0.32 | 0.63 | 0.81 | 0.83 | 0.46 | | | | Retrieval only, 2055 chunks. Worse: near-duplicate neighbours |
 | Chunks: 60 s, 15 s overlap + reranker | 0.38 | 0.70 | 0.78 | 0.83 | 0.50 | | | | Retrieval only. Worse than 60 s + reranker (0.81) |
+| Embeddings: bge-base-en-v1.5 (768 dims) | 0.43 | 0.76 | 0.83 | 0.90 | 0.57 | | | | Retrieval only. Small gain, within noise |
+| Embeddings: bge-base-en-v1.5 + reranker | 0.46 | 0.83 | 0.83 | 0.90 | 0.59 | | | | Retrieval only |
+| Embeddings: bge-m3 (1024 dims, multilingual) | 0.44 | 0.76 | 0.84 | 0.92 | 0.58 | | | | Retrieval only. Small gain, within noise; indexing 36 s vs 5 s |
+| Embeddings: bge-m3 + reranker | 0.44 | 0.84 | 0.87 | 0.92 | 0.58 | | | | Retrieval only |
