@@ -14,3 +14,6 @@ data/
 
 # Secrets
 .env
+
+# Draft evaluation questions (replaced by eval/questions.json)
+eval/questions_draft.json

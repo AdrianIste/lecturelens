@@ -4,6 +4,7 @@ from lecturelens.evaluate_retrieval import (
     first_relevant_rank,
     gold_spans,
     is_relevant,
+    report_path_for,
     retrieval_metrics,
 )
 
@@ -39,3 +40,11 @@ def test_retrieval_metrics():
     assert metrics["hit@1"] == 0.25
     assert metrics["hit@5"] == 0.5
     assert metrics["mrr"] == pytest.approx((1 + 1 / 3 + 1 / 6) / 4)
+
+
+def test_report_path_depends_on_the_configuration():
+
+    assert report_path_for(False, False).name == "retrieval_eval.json"
+    assert report_path_for(False, True).name == "retrieval_eval_rerank.json"
+    assert report_path_for(True, False).name == "retrieval_eval_hybrid.json"
+    assert report_path_for(True, True).name == "retrieval_eval_hybrid_rerank.json"
