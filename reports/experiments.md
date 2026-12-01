@@ -20,3 +20,4 @@ smaller differences may be noise.
 | Embeddings: bge-base-en-v1.5 + reranker | 0.46 | 0.83 | 0.83 | 0.90 | 0.59 | | | | Retrieval only |
 | Embeddings: bge-m3 (1024 dims, multilingual) | 0.44 | 0.76 | 0.84 | 0.92 | 0.58 | | | | Retrieval only. Small gain, within noise; indexing 36 s vs 5 s |
 | Embeddings: bge-m3 + reranker | 0.44 | 0.84 | 0.87 | 0.92 | 0.58 | | | | Retrieval only |
+| Final: bge-m3 + reranker, 60 s chunks, k=5 | 0.44 | 0.84 | 0.87 | 0.92 | 0.58 | 0.94 | 0.95 | 0.83 | End to end. Wrongly refused from 0.08 to 0.03 |

@@ -10,7 +10,7 @@ from lecturelens.evaluate_generation import REPORT_PATH as GENERATION_REPORT_PAT
 from lecturelens.evaluate_generation import K
 from lecturelens.evaluate_retrieval import QUESTIONS_PATH
 from lecturelens.generation import citation
-from lecturelens.search import search
+from lecturelens.reranking import load_reranker, retrieve
 
 VALIDATION_PATH = Path("reports/judge_validation.json")
 N_RANDOM = 6
@@ -47,12 +47,13 @@ def main() -> None:
     questions_by_id = {question["id"]: question for question in questions}
     sample = select_sample(report["rows"])
     model = load_model()
+    reranker = load_reranker()
     results = []
 
     with connect() as conn:
         for i, row in enumerate(sample, start=1):
             question = questions_by_id[row["id"]]
-            passages = search(conn, model, question["question"], K)
+            passages = retrieve(conn, model, reranker, question["question"], K)
 
             print("\n" + "=" * 80)
             print(f"[{i}/{len(sample)}] {row['id']} ({row['type']})")

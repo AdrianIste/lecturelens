@@ -10,7 +10,8 @@ from mistralai.client import Mistral, errors
 from lecturelens.citations import format_timestamp, youtube_url
 from lecturelens.db import connect
 from lecturelens.embeddings import load_model
-from lecturelens.search import load_lectures, search
+from lecturelens.reranking import load_reranker, retrieve
+from lecturelens.search import load_lectures
 
 MODEL = "mistral-small-2603"
 TEMPERATURE = 0.2
@@ -87,9 +88,10 @@ def main() -> None:
     client = Mistral(api_key=os.environ["MISTRAL_API_KEY"])
     lectures = load_lectures()
     model = load_model()
+    reranker = load_reranker()
 
     with connect() as conn:
-        passages = search(conn, model, args.question, args.k)
+        passages = retrieve(conn, model, reranker, args.question, args.k)
 
     answer, usage = generate_answer(client, args.question, passages)
 

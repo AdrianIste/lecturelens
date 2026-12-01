@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from lecturelens.search import search
+
 if TYPE_CHECKING:
     from sentence_transformers import CrossEncoder
 
@@ -29,3 +31,9 @@ def rerank(reranker: CrossEncoder, question: str, passages: list[dict], k: int) 
     ]
     scored.sort(key=lambda passage: passage["rerank_score"], reverse=True)
     return scored[:k]
+
+
+def retrieve(conn, model, reranker: CrossEncoder, question: str, k: int) -> list[dict]:
+    """LectureLens search: the N_CANDIDATES closest chunks, reranked, then the k best."""
+    candidates = search(conn, model, question, N_CANDIDATES)
+    return rerank(reranker, question, candidates, k)
