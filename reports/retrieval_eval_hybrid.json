@@ -1,0 +1,429 @@
+{
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "search": "hybrid (vector + BM25, RRF)",
+  "reranker": null,
+  "metrics": {
+    "hit@1": 0.36507936507936506,
+    "hit@3": 0.5873015873015873,
+    "hit@5": 0.6984126984126984,
+    "hit@10": 0.8095238095238095,
+    "hit@20": 0.9047619047619048,
+    "mrr": 0.5073392060787019
+  },
+  "questions": [
+    {
+      "id": "q001",
+      "type": "example",
+      "rank": 8,
+      "top_similarity": 0.695
+    },
+    {
+      "id": "q002",
+      "type": "example",
+      "rank": 1,
+      "top_similarity": 0.75
+    },
+    {
+      "id": "q003",
+      "type": "explanation",
+      "rank": 4,
+      "top_similarity": 0.75
+    },
+    {
+      "id": "q004",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.851
+    },
+    {
+      "id": "q005",
+      "type": "definition",
+      "rank": 1,
+      "top_similarity": 0.767
+    },
+    {
+      "id": "q006",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.707
+    },
+    {
+      "id": "q007",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.73
+    },
+    {
+      "id": "q008",
+      "type": "example",
+      "rank": 3,
+      "top_similarity": 0.62
+    },
+    {
+      "id": "q010",
+      "type": "definition",
+      "rank": 1,
+      "top_similarity": 0.724
+    },
+    {
+      "id": "q011",
+      "type": "explanation",
+      "rank": 3,
+      "top_similarity": 0.817
+    },
+    {
+      "id": "q013",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.782
+    },
+    {
+      "id": "q014",
+      "type": "example",
+      "rank": 6,
+      "top_similarity": 0.791
+    },
+    {
+      "id": "q015",
+      "type": "explanation",
+      "rank": 13,
+      "top_similarity": 0.739
+    },
+    {
+      "id": "q016",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.8
+    },
+    {
+      "id": "q017",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.768
+    },
+    {
+      "id": "q018",
+      "type": "explanation",
+      "rank": 20,
+      "top_similarity": 0.802
+    },
+    {
+      "id": "q019",
+      "type": "explanation",
+      "rank": 2,
+      "top_similarity": 0.752
+    },
+    {
+      "id": "q021",
+      "type": "explanation",
+      "rank": 4,
+      "top_similarity": 0.731
+    },
+    {
+      "id": "q022",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.855
+    },
+    {
+      "id": "q024",
+      "type": "explanation",
+      "rank": null,
+      "top_similarity": 0.715
+    },
+    {
+      "id": "q026",
+      "type": "example",
+      "rank": 3,
+      "top_similarity": 0.786
+    },
+    {
+      "id": "q027",
+      "type": "definition",
+      "rank": 1,
+      "top_similarity": 0.828
+    },
+    {
+      "id": "q028",
+      "type": "explanation",
+      "rank": 5,
+      "top_similarity": 0.823
+    },
+    {
+      "id": "q029",
+      "type": "explanation",
+      "rank": 3,
+      "top_similarity": 0.844
+    },
+    {
+      "id": "q030",
+      "type": "example",
+      "rank": 11,
+      "top_similarity": 0.68
+    },
+    {
+      "id": "q031",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.885
+    },
+    {
+      "id": "q033",
+      "type": "explanation",
+      "rank": null,
+      "top_similarity": 0.784
+    },
+    {
+      "id": "q034",
+      "type": "explanation",
+      "rank": 6,
+      "top_similarity": 0.755
+    },
+    {
+      "id": "q035",
+      "type": "explanation",
+      "rank": 4,
+      "top_similarity": 0.733
+    },
+    {
+      "id": "q037",
+      "type": "explanation",
+      "rank": 8,
+      "top_similarity": 0.771
+    },
+    {
+      "id": "q038",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.762
+    },
+    {
+      "id": "q039",
+      "type": "example",
+      "rank": null,
+      "top_similarity": 0.78
+    },
+    {
+      "id": "q040",
+      "type": "example",
+      "rank": 2,
+      "top_similarity": 0.777
+    },
+    {
+      "id": "q041",
+      "type": "explanation",
+      "rank": 2,
+      "top_similarity": 0.671
+    },
+    {
+      "id": "q042",
+      "type": "explanation",
+      "rank": null,
+      "top_similarity": 0.782
+    },
+    {
+      "id": "q043",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.772
+    },
+    {
+      "id": "q044",
+      "type": "explanation",
+      "rank": 2,
+      "top_similarity": 0.719
+    },
+    {
+      "id": "q045",
+      "type": "explanation",
+      "rank": null,
+      "top_similarity": 0.769
+    },
+    {
+      "id": "q046",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.682
+    },
+    {
+      "id": "q048",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.819
+    },
+    {
+      "id": "q050",
+      "type": "definition",
+      "rank": 2,
+      "top_similarity": 0.811
+    },
+    {
+      "id": "q051",
+      "type": "explanation",
+      "rank": 17,
+      "top_similarity": 0.802
+    },
+    {
+      "id": "q052",
+      "type": "explanation",
+      "rank": 12,
+      "top_similarity": 0.771
+    },
+    {
+      "id": "q053",
+      "type": "explanation",
+      "rank": 4,
+      "top_similarity": 0.818
+    },
+    {
+      "id": "q055",
+      "type": "example",
+      "rank": 3,
+      "top_similarity": 0.739
+    },
+    {
+      "id": "q057",
+      "type": "explanation",
+      "rank": 2,
+      "top_similarity": 0.82
+    },
+    {
+      "id": "q058",
+      "type": "explanation",
+      "rank": 12,
+      "top_similarity": 0.768
+    },
+    {
+      "id": "q059",
+      "type": "explanation",
+      "rank": 3,
+      "top_similarity": 0.761
+    },
+    {
+      "id": "q060",
+      "type": "explanation",
+      "rank": null,
+      "top_similarity": 0.79
+    },
+    {
+      "id": "q061",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.791
+    },
+    {
+      "id": "q062",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.745
+    },
+    {
+      "id": "q064",
+      "type": "explanation",
+      "rank": 2,
+      "top_similarity": 0.804
+    },
+    {
+      "id": "q066",
+      "type": "explanation",
+      "rank": 6,
+      "top_similarity": 0.689
+    },
+    {
+      "id": "q067",
+      "type": "explanation",
+      "rank": 7,
+      "top_similarity": 0.727
+    },
+    {
+      "id": "q068",
+      "type": "explanation",
+      "rank": 5,
+      "top_similarity": 0.818
+    },
+    {
+      "id": "q069",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.73
+    },
+    {
+      "id": "q070",
+      "type": "example",
+      "rank": 7,
+      "top_similarity": 0.768
+    },
+    {
+      "id": "q071",
+      "type": "explanation",
+      "rank": 4,
+      "top_similarity": 0.767
+    },
+    {
+      "id": "q072",
+      "type": "explanation",
+      "rank": 1,
+      "top_similarity": 0.825
+    },
+    {
+      "id": "m001",
+      "type": "out_of_scope",
+      "rank": null,
+      "top_similarity": 0.57
+    },
+    {
+      "id": "m002",
+      "type": "out_of_scope",
+      "rank": null,
+      "top_similarity": 0.638
+    },
+    {
+      "id": "m003",
+      "type": "out_of_scope",
+      "rank": null,
+      "top_similarity": 0.683
+    },
+    {
+      "id": "m004",
+      "type": "out_of_scope",
+      "rank": null,
+      "top_similarity": 0.528
+    },
+    {
+      "id": "m005",
+      "type": "out_of_scope",
+      "rank": null,
+      "top_similarity": 0.544
+    },
+    {
+      "id": "m006",
+      "type": "out_of_scope",
+      "rank": null,
+      "top_similarity": 0.67
+    },
+    {
+      "id": "m007",
+      "type": "multi_passage",
+      "rank": 3,
+      "top_similarity": 0.717
+    },
+    {
+      "id": "m008",
+      "type": "multi_passage",
+      "rank": 1,
+      "top_similarity": 0.783
+    },
+    {
+      "id": "m009",
+      "type": "multi_passage",
+      "rank": 1,
+      "top_similarity": 0.861
+    },
+    {
+      "id": "m010",
+      "type": "multi_passage",
+      "rank": 1,
+      "top_similarity": 0.826
+    }
+  ]
+}

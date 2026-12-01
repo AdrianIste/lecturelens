@@ -4,14 +4,15 @@ import argparse
 import json
 from pathlib import Path
 
+from lecturelens.bm25 import BM25Index
 from lecturelens.db import connect
 from lecturelens.embeddings import MODEL_NAME, load_model
+from lecturelens.hybrid import hybrid_search, load_chunks
 from lecturelens.reranking import N_CANDIDATES, RERANKER_NAME, load_reranker, rerank
 from lecturelens.search import search
 
 QUESTIONS_PATH = Path("eval/questions.json")
 REPORT_PATH = Path("reports/retrieval_eval.json")
-RERANK_REPORT_PATH = Path("reports/retrieval_eval_rerank.json")
 KS = (1, 3, 5, 10, 20)
 MAX_K = max(KS)
 
@@ -51,8 +52,19 @@ def retrieval_metrics(ranks: list[int | None], ks: tuple[int, ...] = KS) -> dict
     return metrics
 
 
+def report_path_for(hybrid: bool, rerank: bool) -> Path:
+    """Report file of a configuration, e.g. reports/retrieval_eval_hybrid_rerank.json."""
+    suffix = ("_hybrid" if hybrid else "") + ("_rerank" if rerank else "")
+    return REPORT_PATH.with_name(f"retrieval_eval{suffix}.json")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--hybrid",
+        action="store_true",
+        help="fuse the vector and BM25 rankings with RRF",
+    )
     parser.add_argument(
         "--rerank",
         action="store_true",
@@ -66,24 +78,31 @@ def main() -> None:
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     model = load_model()
     reranker = load_reranker() if args.rerank else None
+    search_name = "hybrid (vector + BM25, RRF)" if args.hybrid else "vector"
     reranker_name = RERANKER_NAME if args.rerank else None
-    report_path = RERANK_REPORT_PATH if args.rerank else REPORT_PATH
+    report_path = report_path_for(args.hybrid, args.rerank)
     rows = []
 
     with connect() as conn:
+        if args.hybrid:
+            chunks = load_chunks(conn)
+            index = BM25Index([chunk["text"] for chunk in chunks])
+
         for question in questions:
-            candidates = search(conn, model, question["question"], MAX_K)
-            if reranker is None:
-                results = candidates
+            text = question["question"]
+            vector_ranking = search(conn, model, text, MAX_K)
+            if args.hybrid:
+                candidates = hybrid_search(conn, model, index, chunks, text, MAX_K)
             else:
-                results = rerank(reranker, question["question"], candidates, MAX_K)
+                candidates = vector_ranking
+            results = candidates if reranker is None else rerank(reranker, text, candidates, MAX_K)
             spans = gold_spans(question)
             rows.append(
                 {
                     "id": question["id"],
                     "type": question["type"],
                     "rank": first_relevant_rank(results, spans) if spans else None,
-                    "top_similarity": round(candidates[0]["similarity"], 3),
+                    "top_similarity": round(vector_ranking[0]["similarity"], 3),
                 }
             )
 
@@ -92,6 +111,7 @@ def main() -> None:
     overall = retrieval_metrics([row["rank"] for row in in_scope])
 
     print(f"{len(in_scope)} in-scope questions, embedding model {MODEL_NAME}")
+    print(f"Search: {search_name}")
     print(f"Reranker: {reranker_name or 'none'}")
     for name, value in overall.items():
         print(f"  {name}: {value:.2f}")
@@ -115,6 +135,7 @@ def main() -> None:
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "embedding_model": MODEL_NAME,
+        "search": search_name,
         "reranker": reranker_name,
         "metrics": overall,
         "questions": rows,
