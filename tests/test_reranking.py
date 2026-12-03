@@ -1,4 +1,4 @@
-from lecturelens.reranking import rerank
+from lecturelens.reranking import rerank, retrieve
 
 
 class FakeReranker:
@@ -27,3 +27,19 @@ def test_rerank_does_not_modify_the_input_passages():
 
 def test_rerank_of_no_passages_is_empty():
     assert rerank(FakeReranker(), "question", [], k=5) == []
+
+
+def test_retrieve_reranks_the_candidates_and_keeps_the_k_best(monkeypatch):
+    candidates = [{"text": "a"}, {"text": "abcd"}, {"text": "abc"}]
+    requested = {}
+
+    def fake_search(conn, model, question, k):
+        requested["k"] = k
+        return candidates
+
+    monkeypatch.setattr("lecturelens.reranking.search", fake_search)
+
+    results = retrieve(None, None, FakeReranker(), "question", k=2)
+
+    assert requested["k"] == 20
+    assert [passage["text"] for passage in results] == ["abcd", "abc"]

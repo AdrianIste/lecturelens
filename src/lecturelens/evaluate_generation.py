@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from mistralai.client import Mistral
 
 from lecturelens.db import connect
-from lecturelens.embeddings import load_model
+from lecturelens.embeddings import MODEL_NAME, load_model
 from lecturelens.evaluate_retrieval import QUESTIONS_PATH, first_relevant_rank, gold_spans
 from lecturelens.generation import (
     MODEL,
@@ -19,7 +19,7 @@ from lecturelens.generation import (
     complete_with_retry,
     generate_answer,
 )
-from lecturelens.search import search
+from lecturelens.reranking import RERANKER_NAME, load_reranker, retrieve
 
 REPORT_PATH = Path("reports/generation_eval.json")
 K = 5
@@ -91,11 +91,12 @@ def main() -> None:
     client = Mistral(api_key=os.environ["MISTRAL_API_KEY"])
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     model = load_model()
+    reranker = load_reranker()
     rows = []
 
     with connect() as conn:
         for question in questions:
-            passages = search(conn, model, question["question"], K)
+            passages = retrieve(conn, model, reranker, question["question"], K)
             answer, usage = generate_answer(client, question["question"], passages)
             verdict = judge_answer(client, question, passages, answer)
             spans = gold_spans(question)
@@ -140,7 +141,15 @@ def main() -> None:
     print(f"Answer tokens: {total_in} in, {total_out} out (judge calls not included)")
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    report = {"model": MODEL, "judge_model": JUDGE_MODEL, "k": K, "summary": summary, "rows": rows}
+    report = {
+        "model": MODEL,
+        "judge_model": JUDGE_MODEL,
+        "embedding_model": MODEL_NAME,
+        "reranker": RERANKER_NAME,
+        "k": K,
+        "summary": summary,
+        "rows": rows,
+    }
     REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nReport written to {REPORT_PATH}")
 
