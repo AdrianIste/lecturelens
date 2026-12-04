@@ -1,4 +1,4 @@
-.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge eval-retrieval-rerank eval-retrieval-hybrid eval-retrieval-hybrid-rerank app
+.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge eval-retrieval-rerank eval-retrieval-hybrid eval-retrieval-hybrid-rerank app api
 
 CHUNK_SECONDS ?= 60
 CHUNK_OVERLAP ?= 0
@@ -70,4 +70,8 @@ eval-retrieval-hybrid-rerank:
 
 app:
 	uv run streamlit run src/lecturelens/app.py
+
+api:
+	uv run uvicorn lecturelens.api:app --port 8000
+
 CUDA_LIBS = $(shell uv run python -c 'import nvidia.cublas.lib, nvidia.cudnn.lib; print(list(nvidia.cublas.lib.__path__)[0] + ":" + list(nvidia.cudnn.lib.__path__)[0])')
