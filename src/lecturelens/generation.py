@@ -10,7 +10,8 @@ from mistralai.client import Mistral, errors
 from lecturelens.citations import format_timestamp, youtube_url
 from lecturelens.db import connect
 from lecturelens.embeddings import load_model
-from lecturelens.search import load_lectures, search
+from lecturelens.reranking import load_reranker, retrieve
+from lecturelens.search import load_lectures
 
 MODEL = "mistral-small-2603"
 TEMPERATURE = 0.2
@@ -77,21 +78,34 @@ def generate_answer(client: Mistral, question: str, passages: list[dict]) -> tup
     return response.choices[0].message.content, usage
 
 
+def mistral_client() -> Mistral:
+    """Mistral client, with the API key read from the .env file."""
+    load_dotenv()
+    return Mistral(api_key=os.environ["MISTRAL_API_KEY"])
+
+
+def answer_question(
+    model, reranker, client: Mistral, question: str, k: int
+) -> tuple[str, list[dict], dict]:
+    """Retrieve the passages, then answer from them. Return the answer, passages and token usage."""
+    with connect() as conn:
+        passages = retrieve(conn, model, reranker, question, k)
+    answer, usage = generate_answer(client, question, passages)
+    return answer, passages, usage
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ask a question about the Game Theory lectures.")
     parser.add_argument("question", help="the question to answer")
     parser.add_argument("-k", type=int, default=5, help="number of passages given to the LLM")
     args = parser.parse_args()
 
-    load_dotenv()
-    client = Mistral(api_key=os.environ["MISTRAL_API_KEY"])
+    client = mistral_client()
     lectures = load_lectures()
     model = load_model()
+    reranker = load_reranker()
 
-    with connect() as conn:
-        passages = search(conn, model, args.question, args.k)
-
-    answer, usage = generate_answer(client, args.question, passages)
+    answer, passages, usage = answer_question(model, reranker, client, args.question, args.k)
 
     print(answer)
     print("\nSources:")
