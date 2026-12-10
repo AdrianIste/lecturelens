@@ -1,15 +1,12 @@
-"""LectureLens web interface: ask a question, read the answer, watch the sources."""
+"""LectureLens web interface: a client of the LectureLens API."""
 
-import psycopg
+import os
+
+import requests
 import streamlit as st
-from mistralai.client import errors
 
-from lecturelens.citations import youtube_url
-from lecturelens.embeddings import MODEL_NAME, load_model
-from lecturelens.generation import MODEL, answer_question, citation, mistral_client
-from lecturelens.reranking import RERANKER_NAME, load_reranker
-from lecturelens.search import load_lectures
-
+API_URL = os.environ.get("API_URL", "http://localhost:8000")
+REQUEST_TIMEOUT_SECONDS = 180
 DEFAULT_K = 5
 EXAMPLE_QUESTIONS = [
     "Why is it hard for firms to sustain a collusive agreement?",
@@ -17,20 +14,24 @@ EXAMPLE_QUESTIONS = [
     "How can communication help in a coordination game?",
     "What is an evolutionarily stable strategy?",
 ]
+ERROR_MESSAGES = {
+    422: "The question is invalid: it must contain 1 to 500 characters.",
+    502: "The Mistral API refused the request. Check the API key and credit.",
+    503: "The database is unavailable. Start it with `docker compose up -d`.",
+}
 
 st.set_page_config(page_title="LectureLens", layout="wide")
 
 
-@st.cache_resource(show_spinner="Loading the search models, this happens only once...")
-def load_resources():
-    """Load the embedding model, the reranker and the Mistral client, once for the whole app."""
-    return load_model(), load_reranker(), mistral_client()
-
-
-@st.cache_data
-def lectures_by_number() -> dict:
-    """Title and YouTube id of each lecture, read once from data/lectures.json."""
-    return load_lectures()
+def ask_api(question: str, k: int) -> dict:
+    """Send the question to the LectureLens API and return its JSON answer."""
+    response = requests.post(
+        f"{API_URL}/ask",
+        json={"question": question, "k": k},
+        timeout=REQUEST_TIMEOUT_SECONDS,
+    )
+    response.raise_for_status()
+    return response.json()
 
 
 def use_example(example: str) -> None:
@@ -42,20 +43,13 @@ def use_example(example: str) -> None:
 st.title("LectureLens")
 st.caption("Ask a question about Yale ECON 159 Game Theory, taught by Ben Polak in 2007.")
 
-try:
-    model, reranker, client = load_resources()
-except KeyError:
-    st.error("MISTRAL_API_KEY is missing: add it to the .env file, then restart the app.")
-    st.stop()
-lectures = lectures_by_number()
-
 with st.sidebar:
     st.header("Settings")
     k = st.slider("Passages given to the LLM", min_value=3, max_value=10, value=DEFAULT_K)
     st.header("Try an example")
     for example in EXAMPLE_QUESTIONS:
         st.button(example, on_click=use_example, args=(example,))
-    st.caption(f"Embeddings: {MODEL_NAME}  \nReranker: {RERANKER_NAME}  \nLLM: {MODEL}")
+    st.caption(f"Answers come from the LectureLens API at {API_URL}")
 
 with st.form("question_form"):
     question = st.text_input(
@@ -69,30 +63,27 @@ st.session_state["ask_example"] = False
 if (submitted or ask_example) and question.strip():
     try:
         with st.spinner("Searching the lectures and writing the answer..."):
-            answer, passages, usage = answer_question(model, reranker, client, question, k)
-    except psycopg.OperationalError:
-        st.error("Cannot reach the database. Start it with `make db-up`, then ask again.")
+            result = ask_api(question, k)
+    except requests.ConnectionError:
+        st.error(f"Cannot reach the LectureLens API at {API_URL}. Is it running?")
         st.stop()
-    except errors.SDKError as err:
-        status = getattr(err, "status_code", "unknown")
-        st.error(f"The Mistral API refused the request (HTTP {status}). Check the key and credit.")
+    except requests.HTTPError as err:
+        status = err.response.status_code
+        st.error(ERROR_MESSAGES.get(status, f"The API returned an error (HTTP {status})."))
         st.stop()
 
     st.subheader("Answer")
-    st.markdown(answer)
+    st.markdown(result["answer"])
+    usage = result["usage"]
     st.caption(f"{usage['input_tokens']} tokens in, {usage['output_tokens']} tokens out")
 
     st.subheader("Sources")
-    for passage in passages:
-        lecture = lectures[passage["lecture"]]
+    for source in result["sources"]:
         video_column, text_column = st.columns(2)
         with video_column:
-            st.video(
-                f"https://www.youtube.com/watch?v={lecture['youtube_id']}",
-                start_time=int(passage["start"]),
-            )
+            st.video(source["youtube_url"], start_time=int(source["start"]))
         with text_column:
-            st.markdown(f"**{citation(passage)}** {lecture['title']}")
-            st.write(passage["text"])
-            st.link_button("Open on YouTube", youtube_url(lecture["youtube_id"], passage["start"]))
+            st.markdown(f"**{source['citation']}** {source['title']}")
+            st.write(source["text"])
+            st.link_button("Open on YouTube", source["youtube_url"])
         st.divider()
