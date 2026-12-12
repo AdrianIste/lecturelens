@@ -8,6 +8,7 @@ from lecturelens.bm25 import BM25Index
 from lecturelens.db import connect
 from lecturelens.embeddings import MODEL_NAME, load_model
 from lecturelens.hybrid import hybrid_search, load_chunks
+from lecturelens.langchain_rag import langchain_retrieve, load_retriever
 from lecturelens.reranking import N_CANDIDATES, RERANKER_NAME, load_reranker, rerank
 from lecturelens.search import search
 
@@ -70,6 +71,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help=f"rerank the top {N_CANDIDATES} chunks with {RERANKER_NAME}",
     )
+    parser.add_argument(
+        "--langchain",
+        action="store_true",
+        help="search with the LangChain version of the pipeline",
+    )
     return parser.parse_args()
 
 
@@ -78,9 +84,14 @@ def main() -> None:
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     model = load_model()
     reranker = load_reranker() if args.rerank else None
+    retriever = load_retriever(k=MAX_K) if args.langchain else None
     search_name = "hybrid (vector + BM25, RRF)" if args.hybrid else "vector"
     reranker_name = RERANKER_NAME if args.rerank else None
     report_path = report_path_for(args.hybrid, args.rerank)
+    if args.langchain:
+        search_name = "LangChain (vector + reranker)"
+        reranker_name = RERANKER_NAME
+        report_path = REPORT_PATH.with_name("retrieval_eval_langchain.json")
     rows = []
 
     with connect() as conn:
@@ -96,6 +107,8 @@ def main() -> None:
             else:
                 candidates = vector_ranking
             results = candidates if reranker is None else rerank(reranker, text, candidates, MAX_K)
+            if retriever is not None:
+                results = langchain_retrieve(retriever, text)
             spans = gold_spans(question)
             rows.append(
                 {

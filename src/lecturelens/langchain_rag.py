@@ -9,6 +9,7 @@ from langchain_core.documents import Document
 
 from lecturelens.chunking import CHUNKS_PATH
 from lecturelens.embeddings import MODEL_NAME
+from lecturelens.reranking import N_CANDIDATES, RERANKER_NAME
 
 COLLECTION_NAME = "lecturelens_chunks"
 
@@ -66,12 +67,34 @@ def index() -> None:
     print(f"Indexed {len(documents)} chunks in the LangChain collection {COLLECTION_NAME}")
 
 
+def load_retriever(k: int = 5):
+    """LangChain retriever: the N_CANDIDATES closest chunks, reranked, then the k best."""
+    from langchain_classic.retrievers.contextual_compression import (
+        ContextualCompressionRetriever,
+    )
+    from langchain_classic.retrievers.document_compressors import CrossEncoderReranker
+    from langchain_community.cross_encoders import HuggingFaceCrossEncoder
+
+    base_retriever = load_vector_store().as_retriever(search_kwargs={"k": N_CANDIDATES})
+    cross_encoder = HuggingFaceCrossEncoder(
+        model_name=RERANKER_NAME, model_kwargs={"device": "cuda"}
+    )
+    reranker = CrossEncoderReranker(model=cross_encoder, top_n=k)
+    return ContextualCompressionRetriever(base_compressor=reranker, base_retriever=base_retriever)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["index"], help="what to do")
     args = parser.parse_args()
     if args.command == "index":
         index()
+
+
+def langchain_retrieve(retriever, question: str) -> list[dict]:
+    """Search with the LangChain retriever, and return passages like retrieve() does."""
+    documents = retriever.invoke(question)
+    return [document_to_passage(document) for document in documents]
 
 
 if __name__ == "__main__":
