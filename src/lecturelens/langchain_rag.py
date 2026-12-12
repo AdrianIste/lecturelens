@@ -9,6 +9,14 @@ from langchain_core.documents import Document
 
 from lecturelens.chunking import CHUNKS_PATH
 from lecturelens.embeddings import MODEL_NAME
+from lecturelens.generation import (
+    MAX_TOKENS,
+    MODEL,
+    SYSTEM_PROMPT,
+    TEMPERATURE,
+    build_user_prompt,
+    citation,
+)
 from lecturelens.reranking import N_CANDIDATES, RERANKER_NAME
 
 COLLECTION_NAME = "lecturelens_chunks"
@@ -83,18 +91,51 @@ def load_retriever(k: int = 5):
     return ContextualCompressionRetriever(base_compressor=reranker, base_retriever=base_retriever)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["index"], help="what to do")
-    args = parser.parse_args()
-    if args.command == "index":
-        index()
-
-
 def langchain_retrieve(retriever, question: str) -> list[dict]:
     """Search with the LangChain retriever, and return passages like retrieve() does."""
     documents = retriever.invoke(question)
     return [document_to_passage(document) for document in documents]
+
+
+def build_chain():
+    """LangChain chain: fill the messages, ask Mistral, and keep the text of its answer."""
+    from langchain_core.output_parsers import StrOutputParser
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_mistralai import ChatMistralAI
+
+    load_dotenv()
+    prompt = ChatPromptTemplate.from_messages(
+        [("system", SYSTEM_PROMPT), ("human", "{user_prompt}")]
+    )
+    model = ChatMistralAI(model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
+    return prompt | model | StrOutputParser()
+
+
+def langchain_answer(retriever, chain, question: str) -> tuple[str, list[dict]]:
+    """Answer a question with LangChain. Return the answer and the passages it is based on."""
+    passages = langchain_retrieve(retriever, question)
+    answer = chain.invoke({"user_prompt": build_user_prompt(question, passages)})
+    return answer, passages
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["index", "ask"], help="what to do")
+    parser.add_argument("question", nargs="?", help="the question, for the ask command")
+    args = parser.parse_args()
+
+    if args.command == "index":
+        index()
+    elif args.command == "ask":
+        if not args.question:
+            parser.error("the ask command needs a question")
+        retriever = load_retriever()
+        chain = build_chain()
+        answer, passages = langchain_answer(retriever, chain, args.question)
+        print(answer)
+        print("\nSources:")
+        for passage in passages:
+            print(f"  {citation(passage)}")
 
 
 if __name__ == "__main__":
