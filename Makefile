@@ -1,4 +1,4 @@
-.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge eval-retrieval-rerank eval-retrieval-hybrid eval-retrieval-hybrid-rerank app api up down logs
+.PHONY: install lint format test check download install-ci transcribe eval-asr chunks db-up db-down db-shell index search ask eval-retrieval eval-generation validate-judge eval-retrieval-rerank eval-retrieval-hybrid eval-retrieval-hybrid-rerank app api up down logs langchain-index eval-retrieval-langchain langchain-ask
 
 CHUNK_SECONDS ?= 60
 CHUNK_OVERLAP ?= 0
@@ -82,5 +82,14 @@ down:
 
 logs:
 	docker compose logs -f api app
+
+langchain-index:
+	uv run python -m lecturelens.langchain_rag index
+
+eval-retrieval-langchain:
+	uv run python -m lecturelens.evaluate_retrieval --langchain
+
+langchain-ask:
+	uv run python -m lecturelens.langchain_rag ask "$(Q)"
 
 CUDA_LIBS = $(shell uv run python -c 'import nvidia.cublas.lib, nvidia.cudnn.lib; print(list(nvidia.cublas.lib.__path__)[0] + ":" + list(nvidia.cudnn.lib.__path__)[0])')
