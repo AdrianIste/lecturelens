@@ -1,6 +1,8 @@
 # LectureLens: Timestamp-Grounded Question Answering over Video Lectures
 
-<!-- Demo, added in the next step: ![LectureLens interface](docs/demo.gif) -->
+<p align="center">
+  <img src="docs/demo.gif" alt="LectureLens interface" width="900">
+</p>
 
 ## Abstract
 
