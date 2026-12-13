@@ -1,5 +1,7 @@
 # LectureLens: Timestamp-Grounded Question Answering over Video Lectures
 
+[![CI](https://github.com/AdrianIste/lecturelens/actions/workflows/ci.yml/badge.svg)](https://github.com/AdrianIste/lecturelens/actions/workflows/ci.yml)
+
 <p align="center">
   <img src="docs/demo.gif" alt="LectureLens interface" width="900">
 </p>
@@ -175,3 +177,5 @@ reports/                                        # evaluation reports and experim
 ## Acknowledgements
 
 The lectures are from Ben Polak, *Game Theory* (ECON 159), [Open Yale Courses](https://oyc.yale.edu/), distributed under a Creative Commons BY-NC-SA license. The system relies on Whisper large-v3-turbo through faster-whisper, BAAI bge-m3 and bge-reranker-base, and the Mistral API.
+
+The code of this repository is released under the MIT License. The course material remains under its original license.
